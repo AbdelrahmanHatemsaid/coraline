@@ -7,10 +7,25 @@ namespace Coraline.Rendering;
 public sealed class OpenTkInputProvider : IInputProvider
 {
     private KeyboardState? _keyboard;
+    private bool _queuedToggleWorld;
+    private bool _queuedDistraction;
 
     public void UpdateState(KeyboardState keyboardState)
     {
         _keyboard = keyboardState;
+    }
+
+    public void NotifyKeyDown(Keys key, bool isRepeat)
+    {
+        if (isRepeat) return;
+        if (key == Keys.Tab) _queuedToggleWorld = true;
+        else if (key == Keys.Q) _queuedDistraction = true;
+    }
+
+    public void ConsumeQueuedActions()
+    {
+        _queuedToggleWorld = false;
+        _queuedDistraction = false;
     }
 
     public Vector2 GetMovementAxes()
@@ -33,11 +48,11 @@ public sealed class OpenTkInputProvider : IInputProvider
         _keyboard is not null && (_keyboard.IsKeyDown(Keys.LeftShift) || _keyboard.IsKeyDown(Keys.RightShift));
 
     public bool IsToggleWorldPressed() =>
-        _keyboard is not null && _keyboard.IsKeyPressed(Keys.Tab);
+        _queuedToggleWorld || (_keyboard is not null && _keyboard.IsKeyPressed(Keys.Tab));
 
     public bool IsInteractHeld() =>
         _keyboard is not null && _keyboard.IsKeyDown(Keys.E);
 
     public bool IsDistractionPressed() =>
-        _keyboard is not null && _keyboard.IsKeyPressed(Keys.Q);
+        _queuedDistraction || (_keyboard is not null && _keyboard.IsKeyPressed(Keys.Q));
 }

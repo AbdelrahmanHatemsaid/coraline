@@ -41,6 +41,28 @@ public static class PrimitiveMeshBuilder
         return Build(verts);
     }
 
+    public static PrimitiveMeshData CreateSubdividedQuad(float width = 1.0f, float height = 1.0f, int cols = 16, int rows = 24)
+    {
+        var hw = width * 0.5f;
+        var verts = new List<float>(cols * rows * 6 * PrimitiveMeshData.FloatsPerVertex);
+        for (var r = 0; r < rows; r++)
+        {
+            var v0 = r / (float)rows;
+            var v1 = (r + 1) / (float)rows;
+            var y0 = v0 * height;
+            var y1 = v1 * height;
+            for (var c = 0; c < cols; c++)
+            {
+                var u0 = c / (float)cols;
+                var u1 = (c + 1) / (float)cols;
+                var x0 = -hw + u0 * width;
+                var x1 = -hw + u1 * width;
+                AddQuadUv(verts, new(x0, y0, 0f), new(x1, y0, 0f), new(x1, y1, 0f), new(x0, y1, 0f), Vector3.UnitZ, u0, v0, u1, v1);
+            }
+        }
+        return Build(verts);
+    }
+
     public static PrimitiveMeshData CreateCylinder(float radius = 0.5f, float height = 1.0f, int segments = 16)
     {
         if (segments < 3)
@@ -90,15 +112,19 @@ public static class PrimitiveMeshBuilder
         return Build(verts);
     }
 
-    private static void AddQuad(List<float> verts, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, Vector3 normal)
-    {
-        AddVertex(verts, p0, normal, 0f, 0f);
-        AddVertex(verts, p1, normal, 1f, 0f);
-        AddVertex(verts, p2, normal, 1f, 1f);
+    private static void AddQuad(List<float> verts, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, Vector3 normal) =>
+        AddQuadUv(verts, p0, p1, p2, p3, normal, 0f, 0f, 1f, 1f);
 
-        AddVertex(verts, p0, normal, 0f, 0f);
-        AddVertex(verts, p2, normal, 1f, 1f);
-        AddVertex(verts, p3, normal, 0f, 1f);
+    private static void AddQuadUv(
+        List<float> verts, Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, Vector3 normal,
+        float u0, float v0, float u1, float v1)
+    {
+        AddVertex(verts, p0, normal, u0, v0);
+        AddVertex(verts, p1, normal, u1, v0);
+        AddVertex(verts, p2, normal, u1, v1);
+        AddVertex(verts, p0, normal, u0, v0);
+        AddVertex(verts, p2, normal, u1, v1);
+        AddVertex(verts, p3, normal, u0, v1);
     }
 
     private static void AddVertex(List<float> verts, Vector3 pos, Vector3 normal, float u, float v)

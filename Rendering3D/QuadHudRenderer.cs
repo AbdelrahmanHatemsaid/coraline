@@ -10,7 +10,8 @@ public readonly record struct HudLayoutState(
     int LitGhostEyeSlots,
     bool IsSeeingStoneActive,
     bool ShowButtonEyesOverlay,
-    bool ShowVictoryOverlay
+    bool ShowVictoryOverlay,
+    float SeeingStoneChargeRatio = 1.0f
 );
 
 public sealed class QuadHudRenderer : IDisposable
@@ -29,7 +30,8 @@ public sealed class QuadHudRenderer : IDisposable
         Math.Clamp(snapshot.CollectedEyes, 0, 3),
         snapshot.ActiveWorld == WorldDimension.OtherWorld,
         snapshot.IsGameOver,
-        snapshot.IsGameWon);
+        snapshot.IsGameWon,
+        Math.Clamp(snapshot.SeeingStoneChargePercent, 0.0f, 100.0f) / 100.0f);
 
     public void Initialize()
     {
@@ -84,26 +86,27 @@ public sealed class QuadHudRenderer : IDisposable
     public void Dispose()
     {
         if (_disposed) return;
-
         if (_vbo != 0) GL.DeleteBuffer(_vbo);
         if (_vao != 0) GL.DeleteVertexArray(_vao);
-        _seeingStoneTex?.Dispose();
-        _ghostEyeTex?.Dispose();
-        _detectionIconTex?.Dispose();
+        _seeingStoneTex?.Dispose(); _ghostEyeTex?.Dispose(); _detectionIconTex?.Dispose();
         _shader?.Dispose();
-        _vbo = 0;
-        _vao = 0;
-        _disposed = true;
+        _vbo = 0; _vao = 0; _disposed = true;
     }
 
     private void DrawSeeingStoneWidget(HudLayoutState layout, float aspect)
     {
         var iconH = 0.24f;
         var iconW = iconH * AssetAspect / aspect;
-        var borderCol = layout.IsSeeingStoneActive ? new Vector4(0.18f, 0.92f, 0.62f, 0.85f) : new Vector4(0.32f, 0.30f, 0.38f, 0.65f);
+        var frameW = iconW + 0.03f;
+        var ready = layout.SeeingStoneChargeRatio >= 0.999f;
+        var barCol = ready
+            ? (layout.IsSeeingStoneActive ? new Vector4(0.18f, 0.95f, 0.65f, 0.95f) : new Vector4(0.32f, 0.86f, 0.95f, 0.90f))
+            : new Vector4(0.88f, 0.62f, 0.20f, 0.90f);
 
-        DrawSolidQuad(-0.96f, -0.94f, iconW + 0.03f, iconH + 0.03f, new Vector4(0.06f, 0.07f, 0.11f, 0.78f));
-        DrawSolidQuad(-0.96f, -0.94f, iconW + 0.03f, 0.012f, borderCol);
+        DrawSolidQuad(-0.96f, -0.94f, frameW, iconH + 0.03f, new Vector4(0.06f, 0.07f, 0.11f, 0.78f));
+        DrawSolidQuad(-0.96f, -0.94f, frameW, 0.016f, new Vector4(0.16f, 0.16f, 0.22f, 0.90f));
+        if (layout.SeeingStoneChargeRatio > 0.001f)
+            DrawSolidQuad(-0.96f, -0.94f, frameW * layout.SeeingStoneChargeRatio, 0.016f, barCol);
 
         var tint = layout.IsSeeingStoneActive ? Vector4.One : new Vector4(0.65f, 0.65f, 0.72f, 0.90f);
         DrawTexturedQuad(-0.945f, -0.925f, iconW, iconH, _seeingStoneTex!, tint, 0.10f, layout.IsSeeingStoneActive ? 0.0f : 0.65f);

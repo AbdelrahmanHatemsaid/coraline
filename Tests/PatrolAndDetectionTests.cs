@@ -41,7 +41,7 @@ public sealed class PatrolAndDetectionTests
         Assert.Equal(GuardBehaviorState.Patrol, guard.State);
         Assert.Equal(new Vector2(2f, 2f), guard.Position);
 
-        // Advance 0.5s at patrol speed (2.0f units/s) -> moves 1.0 unit towards (4, 2)
+        // Advance 0.5s at patrol speed (1.35f units/s) -> moves 0.675 units towards (4, 2)
         var map = new LevelMap { Width = 10, Height = 10 };
         guard.Update(0.5f, map, new Vector2(9f, 9f), 0f);
 
@@ -51,7 +51,7 @@ public sealed class PatrolAndDetectionTests
     }
 
     [Fact]
-    public void Detection_RisesAt45PercentPerSec_WhenSpottedInOtherWorld()
+    public void Detection_RisesAt90PercentPerSec_WhenSpottedInOtherWorld()
     {
         var (world, _, _) = CreateTestWorld();
         world.ToggleWorld(); // Shift to OtherWorld where guard vision is active
@@ -65,8 +65,8 @@ public sealed class PatrolAndDetectionTests
         var input = new MockInputProvider();
         world.Step(0.5f, input);
 
-        // 45% * 0.5s = 22.5%
-        Assert.InRange(world.DetectionPercent, 22.0f, 23.0f);
+        // 90% * 0.5s = 45.0%
+        Assert.InRange(world.DetectionPercent, 44.5f, 45.5f);
     }
 
     [Fact]
@@ -75,10 +75,10 @@ public sealed class PatrolAndDetectionTests
         var (world, _, _) = CreateTestWorld();
         Assert.Equal(WorldDimension.RealWorld, world.ActiveWorld);
 
-        // Position player 3 units ahead of guard (outside proximity of 1.25)
+        // Position player 4 units ahead of guard (outside proximity of 2.5)
         var guard = world.Guards[0];
         guard.Teleport(new Vector2(2.5f, 3.5f));
-        world.TeleportPlayer(new Vector2(5.5f, 3.5f));
+        world.TeleportPlayer(new Vector2(6.5f, 3.5f));
 
         var input = new MockInputProvider();
         world.Step(0.5f, input);
@@ -103,7 +103,7 @@ public sealed class PatrolAndDetectionTests
 
         // Sensed through proximity across the veil
         Assert.True(world.DetectionPercent > 0.0f);
-        Assert.InRange(world.DetectionPercent, 22.0f, 23.0f);
+        Assert.InRange(world.DetectionPercent, 44.5f, 45.5f);
     }
 
     [Fact]
