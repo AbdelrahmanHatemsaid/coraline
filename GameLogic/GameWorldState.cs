@@ -6,10 +6,10 @@ namespace Coraline.GameLogic;
 
 public sealed class GameWorldState
 {
-    private const float GuardVisionRange = 6.0f;
-    private const float GuardProximityRange = 1.25f;
+    public const float GuardVisionRange = 5.0f;
+    public const float GuardProximityRange = 2.5f;
     private const float ExtractionHoldSeconds = 1.0f;
-    private static readonly float GuardFovRad = MathHelper.DegreesToRadians(75f);
+    public static readonly float GuardFovRad = MathHelper.DegreesToRadians(60f);
 
     private readonly LevelMap _map;
     private readonly GameEventBus _eventBus;
@@ -20,7 +20,10 @@ public sealed class GameWorldState
     private float _distractionCooldown;
     private float _extractionProgress;
     private float _seeingStoneCharge = 100f;
-    private const float SeeingStoneMaxCharge = 100f; private const float SeeingStoneRechargeRate = 33.34f; // fills in ~3 s
+    private float _toggleBufferTimer;
+    private bool _wasToggleInputPressed;
+    private const float SeeingStoneMaxCharge = 100f;
+    private const float SeeingStoneRechargeRate = 110f; // recharges in ~0.91 s
 
     public Vector2 PlayerPosition { get; private set; }
     public float PlayerRotationRad { get; private set; }
@@ -52,8 +55,23 @@ public sealed class GameWorldState
     public void Step(float deltaTime, IInputProvider input)
     {
         if (IsGameWon || IsGameOver) return;
-        if (input.IsToggleWorldPressed() && _seeingStoneCharge >= SeeingStoneMaxCharge) { ToggleWorld(); _seeingStoneCharge = 0f; }
-        if (_seeingStoneCharge < SeeingStoneMaxCharge) _seeingStoneCharge = Math.Min(SeeingStoneMaxCharge, _seeingStoneCharge + SeeingStoneRechargeRate * deltaTime);
+        if (_seeingStoneCharge < SeeingStoneMaxCharge)
+        {
+            _seeingStoneCharge = Math.Min(SeeingStoneMaxCharge, _seeingStoneCharge + SeeingStoneRechargeRate * deltaTime);
+        }
+
+        var togglePressed = input.IsToggleWorldPressed();
+        var freshToggleTap = togglePressed && !_wasToggleInputPressed;
+        _wasToggleInputPressed = togglePressed;
+        if (_toggleBufferTimer > 0f) _toggleBufferTimer = Math.Max(0f, _toggleBufferTimer - deltaTime);
+        if (freshToggleTap && _seeingStoneCharge < SeeingStoneMaxCharge) _toggleBufferTimer = 0.25f;
+
+        if ((togglePressed || _toggleBufferTimer > 0f) && _seeingStoneCharge >= SeeingStoneMaxCharge)
+        {
+            ToggleWorld();
+            _seeingStoneCharge = 0f;
+            _toggleBufferTimer = 0f;
+        }
 
         if (_distractionCooldown > 0f) _distractionCooldown -= deltaTime;
         if (input.IsDistractionPressed() && _distractionCooldown <= 0f) ThrowDistraction();
@@ -116,21 +134,7 @@ public sealed class GameWorldState
         PlayerRotationRad = MathF.Atan2(dir.Y, dir.X);
         var step = dir * CurrentStance.MoveSpeed * deltaTime;
         var startPos = PlayerPosition;
-
-        var candidate = startPos + step;
-        if (CanOccupy(candidate))
-        {
-            PlayerPosition = candidate;
-        }
-        else
-        {
-            var canX = step.X != 0f && CanOccupy(new Vector2(startPos.X + step.X, startPos.Y));
-            var canY = step.Y != 0f && CanOccupy(new Vector2(startPos.X, startPos.Y + step.Y));
-            var preferX = MathF.Abs(step.X) >= MathF.Abs(step.Y);
-
-            if (preferX) PlayerPosition = canX ? new Vector2(startPos.X + step.X, startPos.Y) : (canY ? new Vector2(startPos.X, startPos.Y + step.Y) : startPos);
-            else PlayerPosition = canY ? new Vector2(startPos.X, startPos.Y + step.Y) : (canX ? new Vector2(startPos.X + step.X, startPos.Y) : startPos);
-        }
+        PlayerPosition = CollisionResolver.ResolvePlayerMove(_map, ActiveWorld, startPos, step);
 
         if (PlayerPosition != startPos && CurrentStance.NoiseRadius > 0.0f)
         {
@@ -155,9 +159,6 @@ public sealed class GameWorldState
             if ((guard.Position - noise.Origin).Length <= noise.Radius) guard.OnNoiseHeard(noise.Origin);
     }
 
-    private bool CanOccupy(Vector2 pos) =>
-        _map.IsWalkable((int)MathF.Floor(pos.X), (int)MathF.Floor(pos.Y), ActiveWorld);
-
     private void UpdateDetectionAndGuards(float deltaTime)
     {
         var spotted = false;
@@ -174,7 +175,7 @@ public sealed class GameWorldState
         }
 
         var prev = DetectionPercent;
-        var rate = spotted ? 45.0f : -20.0f;
+        var rate = spotted ? 90.0f : -20.0f;
         DetectionPercent = Math.Clamp(DetectionPercent + rate * deltaTime, 0.0f, 100.0f);
         if (prev < 100.0f && DetectionPercent >= 100.0f) _eventBus.Publish(new NoiseEmittedEvent(PlayerPosition, 0f, "Alert"));
     }

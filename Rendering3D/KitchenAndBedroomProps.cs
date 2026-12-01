@@ -73,7 +73,7 @@ public static class KitchenAndBedroomProps
         list.Add(new(new(12.3f, 1.08f, 13.4f), new(1.70f, 0.10f, 0.72f), 0f, PropShape.Cube, stone));
         list.Add(new(new(12.0f, 1.24f, 13.4f), new(0.38f, 0.22f, 0.38f), 0f, PropShape.Cylinder, brass));
         AddBarrel(list, new(14.7f, 13.3f), 0.64f, 0.84f, wood, iron);
-        AddBarrel(list, new(15.2f, 12.6f), 0.52f, 0.72f, wood, iron);
+        AddBarrel(list, new(15.45f, 13.55f), 0.52f, 0.72f, wood, iron);
     }
 
     public static void AddBedroomFurniture(List<PropPart> list, WorldDimension world)
@@ -100,11 +100,11 @@ public static class KitchenAndBedroomProps
             list.Add(new(new(px, 1.62f, pz), new(0.18f, 0.14f, 0.18f), 0f, PropShape.Cylinder, brass));
         }
         list.Add(new(new(19.6f, 1.56f, 13.15f), new(2.18f, 0.10f, 1.54f), 0f, PropShape.Cube, quilt));
-        list.Add(new(new(17.95f, 0.34f, 13.35f), new(0.62f, 0.68f, 0.62f), 0f, PropShape.Cube, wood));
-        list.Add(new(new(17.95f, 0.80f, 13.35f), new(0.16f, 0.24f, 0.16f), 0f, PropShape.Cylinder, brass));
-        list.Add(new(new(17.95f, 0.98f, 13.35f), new(0.36f, 0.24f, 0.36f), 0f, PropShape.Cylinder, linen));
-        list.Add(new(new(17.85f, 0.28f, 11.45f), new(0.75f, 0.56f, 1.10f), 0f, PropShape.Cube, wood));
-        list.Add(new(new(17.85f, 0.58f, 11.45f), new(0.80f, 0.08f, 1.14f), 0f, PropShape.Cube, darkWood));
+        list.Add(new(new(17.95f, 0.34f, 13.45f), new(0.62f, 0.68f, 0.62f), 0f, PropShape.Cube, wood));
+        list.Add(new(new(17.95f, 0.80f, 13.45f), new(0.16f, 0.24f, 0.16f), 0f, PropShape.Cylinder, brass));
+        list.Add(new(new(17.95f, 0.98f, 13.45f), new(0.36f, 0.24f, 0.36f), 0f, PropShape.Cylinder, linen));
+        list.Add(new(new(17.65f, 0.28f, 10.95f), new(0.68f, 0.56f, 1.00f), 0f, PropShape.Cube, wood));
+        list.Add(new(new(17.65f, 0.58f, 10.95f), new(0.72f, 0.08f, 1.04f), 0f, PropShape.Cube, darkWood));
 
         // Mirrored Vanity Dresser, Double-Door Wardrobe & Pink Palace Dollhouse
         list.Add(new(new(18.2f, 0.42f, 1.55f), new(1.35f, 0.84f, 0.65f), 0f, PropShape.Cube, wood));

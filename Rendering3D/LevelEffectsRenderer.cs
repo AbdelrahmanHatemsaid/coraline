@@ -1,4 +1,5 @@
 using Coraline.Core;
+using Coraline.GameLogic;
 using Coraline.OpenGLCore;
 using OpenTK.Graphics.OpenGL4;
 using OpenTK.Mathematics;
@@ -10,8 +11,6 @@ public sealed class LevelEffectsRenderer : IDisposable
     private const int ConeRayCount = 24;
     private const int RingSegments = 24;
     private const int MaxBufferFloats = 256 * 3;
-    private const float GuardVisionRange = 6.0f;
-    private static readonly float GuardFovRad = MathHelper.DegreesToRadians(75.0f);
 
     private sealed class NoiseRipple
     {
@@ -133,8 +132,8 @@ public sealed class LevelEffectsRenderer : IDisposable
             var verts = VisionConeMeshBuilder.BuildConeFanVertices(
                 entity.Position,
                 entity.RotationRad,
-                GuardFovRad,
-                GuardVisionRange,
+                GameWorldState.GuardFovRad,
+                GameWorldState.GuardVisionRange,
                 ConeRayCount,
                 snapshot.Tiles);
 

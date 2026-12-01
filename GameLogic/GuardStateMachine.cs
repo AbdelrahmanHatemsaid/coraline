@@ -13,6 +13,10 @@ public enum GuardBehaviorState
 
 public sealed class GuardAgent
 {
+    public const float PatrolSpeed = 1.35f;
+    public const float InvestigateSpeed = 1.9f;
+    public const float ChaseSpeed = 2.8f;
+
     private readonly List<Vector2> _waypoints;
     private int _waypointIndex;
     private Vector2? _investigationTarget;
@@ -98,7 +102,7 @@ public sealed class GuardAgent
         var target = _investigationTarget.Value;
         if ((target - Position).LengthSquared > 0.09f)
         {
-            MoveTowards(target, 2.4f, deltaTime);
+            MoveTowards(target, InvestigateSpeed, deltaTime);
         }
         else
         {
@@ -119,7 +123,7 @@ public sealed class GuardAgent
         }
 
         var target = _waypoints[_waypointIndex];
-        MoveTowards(target, 2.0f, deltaTime);
+        MoveTowards(target, PatrolSpeed, deltaTime);
         if ((target - Position).LengthSquared < 0.04f)
         {
             _waypointIndex = (_waypointIndex + 1) % _waypoints.Count;
@@ -136,7 +140,7 @@ public sealed class GuardAgent
         }
 
         var nextTarget = _currentPath.Count > 1 ? _currentPath[1] : playerPosition;
-        MoveTowards(nextTarget, 3.6f, deltaTime);
+        MoveTowards(nextTarget, ChaseSpeed, deltaTime);
     }
 
     private void MoveTowards(Vector2 target, float speed, float deltaTime)

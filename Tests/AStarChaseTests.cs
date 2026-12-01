@@ -114,14 +114,14 @@ public sealed class AStarChaseTests
     }
 
     [Fact]
-    public void Guard_AlertChase_SpeedIsFasterThanSneakAndSlowerThanSprint()
+    public void Guard_AlertChase_SpeedMatchesSneakAndIsSlowerThanSprint()
     {
         var sneak = new SneakStance();
         var sprint = new SprintStance();
-        const float chaseSpeed = 3.6f;
 
-        Assert.True(chaseSpeed > sneak.MoveSpeed);
-        Assert.True(chaseSpeed < sprint.MoveSpeed);
+        Assert.Equal(2.8f, GuardAgent.ChaseSpeed);
+        Assert.True(GuardAgent.ChaseSpeed >= sneak.MoveSpeed);
+        Assert.True(GuardAgent.ChaseSpeed < sprint.MoveSpeed);
     }
 
     [Fact]

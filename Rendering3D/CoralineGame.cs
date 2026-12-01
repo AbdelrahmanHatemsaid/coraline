@@ -83,6 +83,12 @@ public sealed class CoralineGame : GameWindow
         _camera.Zoom(-e.OffsetY * 0.8f);
     }
 
+    protected override void OnKeyDown(KeyboardKeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        _inputProvider.NotifyKeyDown(e.Key, e.IsRepeat);
+    }
+
     protected override void OnUpdateFrame(FrameEventArgs args)
     {
         base.OnUpdateFrame(args);
@@ -108,6 +114,7 @@ public sealed class CoralineGame : GameWindow
         _effectsRenderer.Update(dt);
         _audioTriggerSystem.Update(dt);
         _worldState.Step(dt, _inputProvider);
+        _inputProvider.ConsumeQueuedActions();
 
         // 3. Build read-only RenderSnapshot for the frame & smoothly follow player
         _currentSnapshot = _worldState.CreateSnapshot();
